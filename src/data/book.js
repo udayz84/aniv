@@ -1,11 +1,10 @@
-/* Page 3 — the 6 photos inside the opened anniversary book.
-   Swap the /photos paths with your own (drop files in /source-photos → npm run photos). */
+/* Page 3 — the 6 photos inside the opened anniversary book. */
 
 export const BOOK_PHOTOS = [
-  { image: '/photos/love1.webp', label: 'Us' },
-  { image: '/photos/love4.webp', label: 'The Proposal' },
-  { image: '/photos/love5.webp', label: 'Our Day' },
-  { image: '/photos/love6.webp', label: 'Adventures' },
-  { image: '/photos/love9.webp', label: 'Always' },
-  { image: '/photos/love8.webp', label: 'Forever' },
+  { image: '/photos/college-farewell.webp', label: 'College Farewell' },
+  { image: '/photos/farewell-tshirt.webp', label: 'Ink & Goodbyes' },
+  { image: '/photos/shiparama.webp', label: 'Shilparamam' },
+  { image: '/photos/beach-visit.webp', label: 'Rushikonda Beach' },
+  { image: '/photos/cuddles.webp', label: 'Quiet Cuddles' },
+  { image: '/photos/enjoying.webp', label: 'Just Being Us' },
 ]

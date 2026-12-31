@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { gsap } from '../../lib/gsap'
-import { MESSAGES } from '../../data/messages'
+import { LOVE_LETTER } from '../../data/messages'
 import './MessageWall.css'
 
 export default function MessageWall() {
@@ -8,15 +8,13 @@ export default function MessageWall() {
 
   useEffect(() => {
     const ctx = gsap.context(() => {
-      gsap.from('.msg-card', {
+      gsap.from('.msg-letter', {
         opacity: 0,
-        y: 60,
-        scale: 0.9,
-        filter: 'blur(8px)',
+        y: 44,
+        scale: 0.96,
         duration: 1,
         ease: 'power3.out',
-        stagger: 0.18,
-        scrollTrigger: { trigger: '.msg-grid', start: 'top 78%' },
+        scrollTrigger: { trigger: '.msg-letter', start: 'top 80%' },
       })
     }, ref)
     return () => ctx.revert()
@@ -27,14 +25,11 @@ export default function MessageWall() {
       <div className="container">
         <p className="eyebrow" style={{ textAlign: 'center' }}>From the Heart</p>
         <h2 className="msg-heading">A Few Words <span className="gold-text">For You</span></h2>
-        <div className="msg-grid">
-          {MESSAGES.map((m, i) => (
-            <figure className="msg-card" key={i}>
-              <span className="msg-quote">”</span>
-              <blockquote className="msg-text">{m.text}</blockquote>
-            </figure>
-          ))}
-        </div>
+        <figure className="msg-letter">
+          <span className="msg-quote" aria-hidden>“</span>
+          <blockquote className="msg-body">{LOVE_LETTER.text}</blockquote>
+          <figcaption className="msg-sign gold-text">{LOVE_LETTER.sign}</figcaption>
+        </figure>
       </div>
     </section>
   )

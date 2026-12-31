@@ -1,7 +1,6 @@
 import { Suspense, useEffect, useRef } from 'react'
 import { Canvas } from '@react-three/fiber'
-import { AdaptiveDpr } from '@react-three/drei'
-import { EffectComposer, Bloom, Vignette } from '@react-three/postprocessing'
+import { EffectComposer, Bloom } from '@react-three/postprocessing'
 import { gsap } from '../../lib/gsap'
 import { useInViewport } from '../../lib/useInViewport'
 import ParticleMorphText from '../three/ParticleMorphText'
@@ -19,7 +18,7 @@ export default function ParticleFinale() {
   const ref = useRef(null)
   const capRef = useRef(null)
   const anim = useRef({ progress: 0 }).current
-  const active = useInViewport(ref)
+  const active = useInViewport(ref, '60px 0px')
 
   useEffect(() => {
     const ctx = gsap.context(() => {
@@ -55,24 +54,22 @@ export default function ParticleFinale() {
       <div className="finale-sticky">
         <Canvas
           className="finale-canvas"
-          frameloop={active ? 'always' : 'never'}
-          dpr={[1, 1.6]}
+          frameloop={active ? 'always' : 'demand'}
+          dpr={[1, 1.25]}
           camera={{ position: [0, 0, 9], fov: 50 }}
-          gl={{ antialias: true, alpha: false, powerPreference: 'high-performance' }}
-          performance={{ min: 0.5 }}
+          gl={{ antialias: false, alpha: false, powerPreference: 'high-performance' }}
         >
           <color attach="background" args={['#05040a']} />
           <Suspense fallback={null}>
             <ParticleMorphText anim={anim} phrases={PHRASES} />
-            <Dust count={400} radius={18} color="#cdd6ff" size={0.04} />
-            <Dust count={200} radius={14} color="#d9b870" size={0.05} />
-            <EffectComposer disableNormalPass>
-              <Bloom intensity={1.3} luminanceThreshold={0.04} luminanceSmoothing={0.9} mipmapBlur radius={0.75} />
-              <Vignette offset={0.2} darkness={0.92} />
+            <Dust count={180} radius={18} color="#cdd6ff" size={0.04} />
+            <Dust count={100} radius={14} color="#d9b870" size={0.05} />
+            <EffectComposer enableNormalPass={false} multisampling={0}>
+              <Bloom intensity={1.3} luminanceThreshold={0.04} luminanceSmoothing={0.9} mipmapBlur levels={4} radius={0.75} />
             </EffectComposer>
-            <AdaptiveDpr pixelated={false} />
           </Suspense>
         </Canvas>
+        <div className="finale-vignette" aria-hidden />
         <p className="finale-caption" ref={capRef} data-idx="0">
           {CAPTIONS[0]}
         </p>

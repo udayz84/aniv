@@ -8,7 +8,7 @@ import * as THREE from 'three'
  *   form    0 → swirling cloud, 1 → heart formed
  *   explode 0 → heart,          1 → scattered across space
  */
-export default function HeartPoints({ anim, count = 4500 }) {
+export default function HeartPoints({ anim, count = 3000 }) {
   const matRef = useRef()
   const pointsRef = useRef()
 
@@ -56,7 +56,7 @@ export default function HeartPoints({ anim, count = 4500 }) {
       uForm: { value: 0 },
       uExplode: { value: 0 },
       uTime: { value: 0 },
-      uSize: { value: 15 },
+      uSize: { value: 17 },
       uColorA: { value: new THREE.Color('#f3e0b0') },
       uColorB: { value: new THREE.Color('#e3b7a0') },
     }),
@@ -66,12 +66,13 @@ export default function HeartPoints({ anim, count = 4500 }) {
   useFrame((state, delta) => {
     const u = matRef.current?.uniforms
     if (!u) return
-    u.uTime.value += delta
+    const dt = Math.min(delta, 0.05)
+    u.uTime.value += dt
     u.uForm.value = anim.form
     u.uExplode.value = anim.explode
     if (pointsRef.current) {
       // slow, dignified rotation while the heart is intact
-      pointsRef.current.rotation.y += delta * 0.12 * (1 - anim.explode)
+      pointsRef.current.rotation.y += dt * 0.12 * (1 - anim.explode)
     }
   })
 

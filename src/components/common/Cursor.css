@@ -17,8 +17,7 @@
   border-radius: 50%;
   pointer-events: none;
   z-index: 9999;
-  mix-blend-mode: screen;
-  box-shadow: 0 0 18px rgba(217, 184, 112, 0.5), inset 0 0 8px rgba(240, 200, 180, 0.4);
+  box-shadow: 0 0 18px rgba(217, 184, 112, 0.45), inset 0 0 8px rgba(240, 200, 180, 0.35);
   transition: width 0.3s var(--ease-soft), height 0.3s var(--ease-soft),
     background 0.3s var(--ease-soft), border-color 0.3s var(--ease-soft);
   will-change: transform;

@@ -3,24 +3,29 @@ import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
 import { sampleText, sampleHeart } from '../../lib/textPoints'
 
-const COUNT = 4500
+const COUNT = 3200
 
 /**
- * A field of golden particles that morphs through a sequence of shapes/phrases.
- * `anim.progress` (0→1) scrubs through the stages; particles ease toward the
- * blended target each frame for an organic, liquid-gold morph.
+ * A field of golden particles that morphs on the GPU through a sequence of
+ * shapes/phrases. `anim.progress` (0→1) scrubs through the stages; a single
+ * smoothed scalar uniform drives the vertex shader with zero per-frame CPU loops.
  */
 export default function ParticleMorphText({ anim, phrases }) {
-  const pointsRef = useRef()
+  const geomRef = useRef()
   const matRef = useRef()
   const [targets, setTargets] = useState(null)
+  const smoothProgress = useRef(0)
+  const lastStage = useRef(-1)
 
-  // Persistent working buffers
-  const current = useMemo(() => new Float32Array(COUNT * 3), [])
-  const seeds = useMemo(() => {
+  const { fromBuf, toBuf, posBuf, seeds } = useMemo(() => {
     const s = new Float32Array(COUNT)
     for (let i = 0; i < COUNT; i++) s[i] = Math.random()
-    return s
+    return {
+      fromBuf: new Float32Array(COUNT * 3),
+      toBuf: new Float32Array(COUNT * 3),
+      posBuf: new Float32Array(COUNT * 3),
+      seeds: s,
+    }
   }, [])
 
   useEffect(() => {
@@ -31,8 +36,15 @@ export default function ParticleMorphText({ anim, phrases }) {
       phrases.forEach((p) =>
         t.push(sampleText(p, COUNT, { worldWidth: p.includes('\n') ? 4.4 : 7.6, fontSize: 150 }))
       )
-      // start collapsed at heart
-      current.set(t[0])
+      fromBuf.set(t[0])
+      toBuf.set(t[Math.min(1, t.length - 1)])
+      posBuf.set(t[0])
+      lastStage.current = 0
+      if (geomRef.current) {
+        geomRef.current.attributes.aFrom.needsUpdate = true
+        geomRef.current.attributes.aTo.needsUpdate = true
+        geomRef.current.attributes.position.needsUpdate = true
+      }
       setTargets(t)
     }
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(build)
@@ -40,43 +52,39 @@ export default function ParticleMorphText({ anim, phrases }) {
     return () => {
       alive = false
     }
-  }, [phrases, current])
+  }, [phrases, fromBuf, toBuf, posBuf])
 
   useFrame((state, delta) => {
-    if (!targets || !pointsRef.current) return
+    if (!targets || !matRef.current) return
+    const dt = Math.min(delta, 0.05)
+    const ease = 1 - Math.pow(0.0001, dt)
+    smoothProgress.current += (THREE.MathUtils.clamp(anim.progress, 0, 1) - smoothProgress.current) * ease
+
     const S = targets.length
-    const scaled = THREE.MathUtils.clamp(anim.progress, 0, 1) * (S - 1)
-    const cur = Math.min(Math.floor(scaled), S - 2 >= 0 ? S - 1 : 0)
+    const scaled = smoothProgress.current * (S - 1)
+    const cur = Math.min(Math.floor(scaled), Math.max(S - 2, 0))
     const next = Math.min(cur + 1, S - 1)
     let blend = scaled - cur
-    blend = blend * blend * (3 - 2 * blend) // smoothstep
+    blend = blend * blend * (3 - 2 * blend)
 
-    const a = targets[cur]
-    const b = targets[next]
-    const pos = pointsRef.current.geometry.attributes.position.array
-    const ease = 1 - Math.pow(0.0001, delta) // frame-rate independent easing
-    const t = state.clock.elapsedTime
-    for (let i = 0; i < COUNT; i++) {
-      const ix = i * 3
-      const dx = a[ix] + (b[ix] - a[ix]) * blend
-      const dy = a[ix + 1] + (b[ix + 1] - a[ix + 1]) * blend
-      const dz = a[ix + 2] + (b[ix + 2] - a[ix + 2]) * blend
-      // subtle shimmer
-      const sh = Math.sin(t * 1.5 + seeds[i] * 12.0) * 0.012
-      current[ix] += (dx - current[ix]) * ease
-      current[ix + 1] += (dy + sh - current[ix + 1]) * ease
-      current[ix + 2] += (dz - current[ix + 2]) * ease
-      pos[ix] = current[ix]
-      pos[ix + 1] = current[ix + 1]
-      pos[ix + 2] = current[ix + 2]
+    // Only touch buffers if integer stage changed (never when S === 2)
+    if (cur !== lastStage.current && geomRef.current) {
+      fromBuf.set(targets[cur])
+      toBuf.set(targets[next])
+      geomRef.current.attributes.aFrom.needsUpdate = true
+      geomRef.current.attributes.aTo.needsUpdate = true
+      lastStage.current = cur
     }
-    pointsRef.current.geometry.attributes.position.needsUpdate = true
-    if (matRef.current) matRef.current.uniforms.uTime.value = t
+
+    const u = matRef.current.uniforms
+    u.uTime.value = state.clock.elapsedTime
+    u.uBlend.value = blend
   })
 
   const uniforms = useMemo(
     () => ({
       uTime: { value: 0 },
+      uBlend: { value: 0 },
       uColorA: { value: new THREE.Color('#f3e0b0') },
       uColorB: { value: new THREE.Color('#e3b7a0') },
     }),
@@ -84,9 +92,11 @@ export default function ParticleMorphText({ anim, phrases }) {
   )
 
   return (
-    <points ref={pointsRef}>
-      <bufferGeometry>
-        <bufferAttribute attach="attributes-position" array={current} count={COUNT} itemSize={3} />
+    <points frustumCulled={false}>
+      <bufferGeometry ref={geomRef}>
+        <bufferAttribute attach="attributes-position" array={posBuf} count={COUNT} itemSize={3} />
+        <bufferAttribute attach="attributes-aFrom" array={fromBuf} count={COUNT} itemSize={3} />
+        <bufferAttribute attach="attributes-aTo" array={toBuf} count={COUNT} itemSize={3} />
         <bufferAttribute attach="attributes-aSeed" array={seeds} count={COUNT} itemSize={1} />
       </bufferGeometry>
       <shaderMaterial
@@ -97,15 +107,20 @@ export default function ParticleMorphText({ anim, phrases }) {
         blending={THREE.AdditiveBlending}
         vertexShader={`
           uniform float uTime;
+          uniform float uBlend;
+          attribute vec3 aFrom;
+          attribute vec3 aTo;
           attribute float aSeed;
           varying float vAlpha;
           varying float vSeed;
           void main() {
             vSeed = aSeed;
-            vec4 mv = modelViewMatrix * vec4(position, 1.0);
+            vec3 pos = mix(aFrom, aTo, uBlend);
+            pos.y += sin(uTime * 1.5 + aSeed * 12.0) * 0.012;
+            vec4 mv = modelViewMatrix * vec4(pos, 1.0);
             gl_Position = projectionMatrix * mv;
             float tw = 0.6 + 0.4 * sin(uTime * 2.0 + aSeed * 20.0);
-            gl_PointSize = tw * (1.0 / -mv.z) * 26.0;
+            gl_PointSize = tw * (1.0 / -mv.z) * 28.0;
             vAlpha = tw;
           }
         `}

@@ -10,6 +10,13 @@
   overflow: hidden;
 }
 .finale-canvas { position: absolute !important; inset: 0; z-index: 1; }
+.finale-vignette {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: radial-gradient(ellipse at 50% 50%, transparent 40%, rgba(4, 3, 8, 0.88) 100%);
+}
 .finale-caption {
   position: absolute;
   left: 50%;

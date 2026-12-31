@@ -6,8 +6,8 @@ import { useEffect, useState } from 'react'
  * scenes stop rendering entirely — a major performance win when several
  * canvases exist on one page.
  */
-export function useInViewport(ref, rootMargin = '300px 0px') {
-  const [inView, setInView] = useState(false)
+export function useInViewport(ref, rootMargin = '80px 0px', initial = false) {
+  const [inView, setInView] = useState(initial)
 
   useEffect(() => {
     const el = ref.current

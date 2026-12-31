@@ -1,7 +1,7 @@
 import { Suspense, useEffect, useRef, useState } from 'react'
 import { Canvas, useThree } from '@react-three/fiber'
-import { OrbitControls, AdaptiveDpr } from '@react-three/drei'
-import { EffectComposer, Bloom, Vignette } from '@react-three/postprocessing'
+import { OrbitControls } from '@react-three/drei'
+import { EffectComposer, Bloom } from '@react-three/postprocessing'
 import { AnimatePresence, motion } from 'framer-motion'
 import * as THREE from 'three'
 import { gsap } from '../../lib/gsap'
@@ -43,7 +43,7 @@ export default function Galaxy() {
   const wrapRef = useRef(null)
   const controlsRef = useRef(null)
   const zoomApi = useRef({ in: () => {}, out: () => {} })
-  const active = useInViewport(wrapRef)
+  const active = useInViewport(wrapRef, '80px 0px', true)
 
   // Lock scroll only while a memory card is open (never traps the page).
   useEffect(() => {
@@ -66,16 +66,15 @@ export default function Galaxy() {
       <Canvas
         className="galaxy-canvas"
         frameloop={active ? 'always' : 'never'}
-        dpr={[1, 1.6]}
+        dpr={[1, 1.35]}
         camera={{ position: [0, 0, 12], fov: 55 }}
-        gl={{ antialias: true, alpha: false, powerPreference: 'high-performance' }}
-        performance={{ min: 0.5 }}
+        gl={{ antialias: false, alpha: false, powerPreference: 'high-performance' }}
       >
         <color attach="background" args={['#0a0705']} />
         <fog attach="fog" args={['#0a0705', 10, 26]} />
         <Suspense fallback={null}>
           <GalaxyPhotos onSelect={setSelected} />
-          <Dust count={300} radius={16} size={0.045} />
+          <Dust count={180} radius={16} size={0.045} />
           <OrbitControls
             ref={controlsRef}
             makeDefault
@@ -90,13 +89,13 @@ export default function Galaxy() {
             maxDistance={18}
           />
           <ZoomRig api={zoomApi} controlsRef={controlsRef} />
-          <EffectComposer disableNormalPass>
-            <Bloom intensity={0.9} luminanceThreshold={0.15} luminanceSmoothing={0.9} mipmapBlur radius={0.6} />
-            <Vignette offset={0.3} darkness={0.8} />
+          <EffectComposer enableNormalPass={false} multisampling={0}>
+            <Bloom intensity={0.85} luminanceThreshold={0.15} luminanceSmoothing={0.9} mipmapBlur levels={4} radius={0.6} />
           </EffectComposer>
-          <AdaptiveDpr pixelated={false} />
         </Suspense>
       </Canvas>
+
+      <div className="galaxy-vignette" aria-hidden />
 
       {/* Overlay UI */}
       <div className="galaxy-ui">
@@ -154,8 +153,13 @@ export default function Galaxy() {
                 <span className="memory-card-heart">❤</span>
               </div>
               <div className="memory-card-body">
+                {selected.date && (
+                  <p className="eyebrow" style={{ marginBottom: '0.7rem' }}>{selected.date}</p>
+                )}
                 <h3 className="memory-card-title">{selected.title}</h3>
-                <p className="memory-card-story">{selected.story}</p>
+                {selected.story && (
+                  <p className="memory-card-story">{selected.story}</p>
+                )}
                 <button className="memory-card-close" onClick={() => setSelected(null)} data-hover>
                   Close Memory
                 </button>

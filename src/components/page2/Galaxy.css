@@ -6,6 +6,14 @@
 }
 .galaxy-canvas { position: absolute !important; inset: 0; z-index: 1; }
 
+.galaxy-vignette {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: radial-gradient(ellipse at 50% 50%, transparent 50%, rgba(6, 4, 3, 0.78) 100%);
+}
+
 .galaxy-ui {
   position: absolute;
   inset: 0;
@@ -47,10 +55,8 @@
   font-size: 1.4rem;
   line-height: 1;
   color: var(--soft-gold);
-  background: rgba(20, 13, 8, 0.5);
+  background: rgba(20, 13, 8, 0.8);
   border: 1px solid rgba(217, 184, 112, 0.3);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
   transition: background 0.35s, color 0.35s, transform 0.35s;
 }
 .galaxy-zoom button:hover { background: var(--soft-gold); color: var(--ink); transform: scale(1.08); }
@@ -74,10 +80,8 @@
   letter-spacing: 0.24em;
   text-transform: uppercase;
   color: var(--soft-gold);
-  background: rgba(20, 13, 8, 0.55);
+  background: rgba(20, 13, 8, 0.82);
   border: 1px solid rgba(217, 184, 112, 0.4);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
   box-shadow: 0 10px 40px -12px rgba(0, 0, 0, 0.7);
   transition: background 0.4s var(--ease-soft), color 0.4s var(--ease-soft), transform 0.4s var(--ease-soft);
 }
@@ -153,13 +157,15 @@
   flex-direction: column;
   justify-content: center;
 }
-.memory-card-title { font-size: clamp(1.8rem, 3.5vw, 2.8rem); margin: 0 0 1.2rem; }
+.memory-card-title { font-size: clamp(1.8rem, 3.5vw, 2.8rem); margin: 0 0 0.8rem; }
 .memory-card-story {
-  font-family: var(--sans);
-  font-weight: 300;
-  line-height: 1.7;
-  color: var(--text-muted);
-  font-size: clamp(0.95rem, 1.3vw, 1.1rem);
+  font-family: var(--serif);
+  font-style: italic;
+  font-weight: 400;
+  line-height: 1.75;
+  white-space: pre-line;
+  color: var(--champagne);
+  font-size: clamp(1.05rem, 1.45vw, 1.25rem);
 }
 .memory-card-close {
   align-self: flex-start;
